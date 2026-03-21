@@ -13,10 +13,16 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI()
 
-# Use Anthropic Claude
+# Use Anthropic Claude - lazy init to avoid crash on missing key
 from anthropic import Anthropic
-anthropic_client = Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+_anthropic_client = None
 MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-20250514")
+
+def get_client():
+    global _anthropic_client
+    if _anthropic_client is None:
+        _anthropic_client = Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+    return _anthropic_client
 
 MAX_AGENT_ITERATIONS = 25
 
@@ -262,7 +268,7 @@ async def solve(request: Request):
         for iteration in range(MAX_AGENT_ITERATIONS):
             logger.info(f"Iteration {iteration+1}/{MAX_AGENT_ITERATIONS}")
 
-            response = anthropic_client.messages.create(
+            response = get_client().messages.create(
                 model=MODEL,
                 max_tokens=4096,
                 system=SYSTEM_PROMPT,
