@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+httpx
+anthropic
+pydantic
+pypdf2
+pillow
+python-multipart
